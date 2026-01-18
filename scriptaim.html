@@ -1,0 +1,77 @@
+let score = 0;
+let timeLeft = 10;
+let difficulty = "normal"; // easy, normal, hard
+let gameStarted = false;
+
+const timerEl = document.getElementById("timer");
+const scoreEl = document.getElementById("score");
+const target = document.getElementById("target");
+
+const startButton = document.getElementById("startButton");
+const difficultyButton = document.getElementById("difficultyButton");
+const bgColor = document.getElementById("bgColor");
+
+startButton.addEventListener("click", startGame);
+
+difficultyButton.addEventListener("click", function() {
+  if (difficulty === "easy") {
+    difficulty = "normal";
+    difficultyButton.textContent = "Difficulty: Normal";
+    target.style.fontSize = "30px";
+  } else if (difficulty === "normal") {
+    difficulty = "hard";
+    difficultyButton.textContent = "Difficulty: Hard";
+    target.style.fontSize = "20px";
+  } else {
+    difficulty = "easy";
+    difficultyButton.textContent = "Difficulty: Easy";
+    target.style.fontSize = "40px";
+  }
+});
+
+bgColor.addEventListener("change", function() {
+  document.body.style.backgroundColor = bgColor.value;
+});
+
+target.addEventListener("click", function() {
+  if (!gameStarted) return;
+
+  score++;
+  scoreEl.textContent = "Score: " + score;
+
+  moveTarget();
+});
+
+function moveTarget() {
+  const maxX = window.innerWidth - target.offsetWidth;
+  const maxY = window.innerHeight - target.offsetHeight;
+
+  const randomX = Math.floor(Math.random() * maxX);
+  const randomY = Math.floor(Math.random() * maxY);
+
+  target.style.left = randomX + "px";
+  target.style.top = randomY + "px";
+}
+
+function startGame() {
+  score = 0;
+  timeLeft = 10;
+  gameStarted = true;
+  scoreEl.textContent = "Score: " + score;
+  timerEl.textContent = "Time: " + timeLeft;
+  target.disabled = false;
+
+  moveTarget();
+
+  const countdown = setInterval(function() {
+    if (timeLeft > 0) {
+      timeLeft--;
+      timerEl.textContent = "Time: " + timeLeft;
+    } else {
+      clearInterval(countdown);
+      gameStarted = false;
+      target.disabled = true;
+      alert("Time is up! Your score is: " + score);
+    }
+  }, 1000);
+}
